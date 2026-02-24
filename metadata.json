@@ -1,0 +1,5 @@
+{
+  "name": "NIEC Pre-SIP Practice Lab",
+  "description": "AI-powered role-play and practice tool for NIEC students featuring voice simulation, planning practice, and environment design with instant feedback.",
+  "requestFramePermissions": ["microphone"]
+}

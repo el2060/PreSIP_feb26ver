@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-niec-beige: #FDFBF7;
+  --color-niec-green: #D4E5D4;
+  --color-niec-coral: #FFB7B2;
+  --color-niec-text: #4A4A4A;
+  --color-niec-accent: #FF6F61;
+  
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light;
+  color: var(--color-niec-text);
+  background-color: var(--color-niec-beige);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
