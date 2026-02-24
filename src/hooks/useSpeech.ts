@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 interface SpeechHook {
   isListening: boolean;
   transcript: string;
+  interimTranscript: string;
   startListening: () => void;
   stopListening: () => void;
   resetTranscript: () => void;
@@ -15,6 +16,7 @@ interface SpeechHook {
 export function useSpeech(language: 'English' | 'Mandarin'): SpeechHook {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
+  const [interimTranscript, setInterimTranscript] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
   const recognitionRef = useRef<any>(null);
   const synthesisRef = useRef<SpeechSynthesis | null>(null);
@@ -31,18 +33,25 @@ export function useSpeech(language: 'English' | 'Mandarin'): SpeechHook {
 
       recognitionRef.current.onresult = (event: any) => {
         let finalTranscript = '';
+        let currentInterim = '';
+
         for (let i = event.resultIndex; i < event.results.length; ++i) {
           if (event.results[i].isFinal) {
             finalTranscript += event.results[i][0].transcript;
+          } else {
+            currentInterim += event.results[i][0].transcript;
           }
         }
+
         if (finalTranscript) {
            setTranscript((prev) => prev + ' ' + finalTranscript);
         }
+        setInterimTranscript(currentInterim);
       };
 
       recognitionRef.current.onend = () => {
         setIsListening(false);
+        setInterimTranscript('');
       };
       
       recognitionRef.current.onerror = (event: any) => {
@@ -83,6 +92,7 @@ export function useSpeech(language: 'English' | 'Mandarin'): SpeechHook {
 
   const resetTranscript = useCallback(() => {
     setTranscript('');
+    setInterimTranscript('');
   }, []);
 
   const speak = useCallback((text: string) => {
@@ -93,10 +103,18 @@ export function useSpeech(language: 'English' | 'Mandarin'): SpeechHook {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = langCode;
       
-      // Try to find a suitable voice
-      const voices = synthesisRef.current.getVoices();
-      const voice = voices.find(v => v.lang.includes(langCode)) || voices[0];
-      if (voice) utterance.voice = voice;
+      const setVoice = () => {
+        const voices = synthesisRef.current!.getVoices();
+        // Prioritize Google voices or native voices for the language
+        const voice = voices.find(v => v.lang === langCode || v.lang.includes(langCode)) || voices[0];
+        if (voice) utterance.voice = voice;
+      };
+
+      if (synthesisRef.current.getVoices().length === 0) {
+        synthesisRef.current.onvoiceschanged = setVoice;
+      } else {
+        setVoice();
+      }
 
       utterance.onstart = () => setIsSpeaking(true);
       utterance.onend = () => setIsSpeaking(false);
@@ -116,6 +134,7 @@ export function useSpeech(language: 'English' | 'Mandarin'): SpeechHook {
   return {
     isListening,
     transcript,
+    interimTranscript,
     startListening,
     stopListening,
     resetTranscript,

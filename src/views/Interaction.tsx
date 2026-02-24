@@ -18,12 +18,12 @@ export const Interaction = ({ onBack }: { onBack: () => void }) => {
   const [feedback, setFeedback] = useState<InteractionFeedback | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const { isListening, transcript, startListening, stopListening, resetTranscript, speak, isSpeaking, stopSpeaking, hasRecognitionSupport } = useSpeech(config.language);
+  const { isListening, transcript, interimTranscript, startListening, stopListening, resetTranscript, speak, isSpeaking, stopSpeaking, hasRecognitionSupport } = useSpeech(config.language);
 
   // Sync transcript to userResponse
   useEffect(() => {
-    setUserResponse(transcript);
-  }, [transcript]);
+    setUserResponse(transcript + (interimTranscript ? ' ' + interimTranscript : ''));
+  }, [transcript, interimTranscript]);
 
   const handleGenerateScenario = async () => {
     setLoading(true);
